@@ -511,28 +511,19 @@
      * - LocalStorage-based session management
      * - Smooth unlock animation
      ********************************************************/
-    <!-- Supabase connection: paste this before your existing script -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ 
 
-<script>
-const SUPABASE_URL = "https://ignkjcvcqkuzaatmxxxk.supabase.co/rest/v1/";
-const SUPABASE_KEY = "sb_publishable_C9aqhY9pa9T5ffe6e_hILQ_tFg7o4dJ";
 
-const supabaseClient = window.supabase.createClient(
+
+
+    (function () {
+    const SUPABASE_URL = "https://ignkjcvcqkuzaatmxxxk.supabase.co/rest/v1/";
+    const SUPABASE_KEY = "sb_publishable_C9aqhY9pa9T5ffe6e_hILQ_tFg7o4dJ";
+
+    const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
-);
 
-
-<!-- Your existing portfolio JavaScript -->
-<script>
-(function () {
-    // Your existing code remains here
-
-    // Initialize
-})();
-</script>
-    (function () {
       const yearEl = document.getElementById('year');
       const revealNodes = document.querySelectorAll('.reveal');
       const projectCards = document.querySelectorAll('.project');
