@@ -504,25 +504,29 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    /********************************************************
-     * Password Protected Projects Feature
-     * - Modal-based password authentication
-     * - LocalStorage-based session management
-     * - Smooth unlock animation
-     ********************************************************/
- 
-
-
-
-
     (function () {
-    const SUPABASE_URL = "https://ignkjcvcqkuzaatmxxxk.supabase.co/rest/v1/";
+    const SUPABASE_URL = "https://ignkjcvcqkuzaatmxxxk.supabase.co";
     const SUPABASE_KEY = "sb_publishable_C9aqhY9pa9T5ffe6e_hILQ_tFg7o4dJ";
 
+    if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+      console.error('Supabase library did not load. Check your internet connection and the CDN script.');
+      return;
+    }
+
     const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY;
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    // Record a page visit in the Supabase visitors table.
+    supabaseClient
+      .from('visitors')
+      .insert([{ page_visited: window.location.pathname }])
+      .then(({ error }) => {
+        if (error) console.error('Visitor tracking error:', error);
+      });
 
       const yearEl = document.getElementById('year');
       const revealNodes = document.querySelectorAll('.reveal');
@@ -758,18 +762,43 @@
         projectCards.forEach(card => { card.addEventListener('click', () => { const demo = card.getAttribute('data-demo'); if (demo && demo !== '#') window.open(demo, '_blank'); }); });
       }
 
-      // Contact form
-      sendBtn && sendBtn.addEventListener('click', ()=> {
-        const name = (document.getElementById('name')||{}).value || '';
-        const email = (document.getElementById('email')||{}).value || '';
-        const message = (document.getElementById('message')||{}).value || '';
-        const status = document.getElementById('formStatus');
-        if (!email || !message) { status.textContent = 'Please add email and message.'; return; }
-        status.textContent = 'Preview sent (demo).';
-        setTimeout(()=> status.textContent = '', 3000);
-        alert(`Demo send\nFrom: ${name||'Anonymous'}\nEmail: ${email}\nMessage: ${message.slice(0,200)}`);
-        (document.getElementById('name')||{}).value=''; (document.getElementById('email')||{}).value=''; (document.getElementById('message')||{}).value='';
-      });
+      // Contact form: save messages in Supabase.
+      if (sendBtn) {
+        sendBtn.type = 'button';
+        sendBtn.addEventListener('click', async () => {
+          const name = document.getElementById('name').value.trim();
+          const email = document.getElementById('email').value.trim();
+          const message = document.getElementById('message').value.trim();
+          const status = document.getElementById('formStatus');
+
+          if (!name || !email || !message) {
+            status.textContent = 'Please fill in your name, email, and message.';
+            return;
+          }
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            status.textContent = 'Please enter a valid email address.';
+            return;
+          }
+
+          sendBtn.disabled = true;
+          status.textContent = 'Sending message...';
+
+          try {
+            const { error } = await supabaseClient
+              .from('contact_messages')
+              .insert([{ name, email, message }]);
+            if (error) throw error;
+
+            status.textContent = 'Message sent successfully!';
+            document.getElementById('contactForm').reset();
+          } catch (error) {
+            console.error('Contact form error:', error);
+            status.textContent = 'Could not send your message. Please try again.';
+          } finally {
+            sendBtn.disabled = false;
+          }
+        });
+      }
 
       // Resume button
       document.getElementById('resumeBtn').addEventListener('click', (e)=> {
